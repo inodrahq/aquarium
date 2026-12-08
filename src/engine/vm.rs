@@ -27,7 +27,7 @@ use sui_types::error::ExecutionError;
 use sui_types::execution_params::{
     ExecutionOrEarlyError, FundsWithdrawStatus, get_early_execution_error,
 };
-use sui_types::gas::SuiGasStatus;
+use sui_types::gas::{GasUsageReport, check_gas_price};
 use sui_types::metrics::ExecutionMetrics;
 use sui_types::object::Object;
 use sui_types::supported_protocol_versions::ProtocolConfig;
@@ -48,8 +48,8 @@ pub struct ExecutionOutcome {
     pub status: Result<(), ExecutionError>,
     /// Effects of the execution.
     pub effects: TransactionEffects,
-    /// Final gas status.
-    pub gas_status: SuiGasStatus,
+    /// Gas charged by the execution.
+    pub gas_report: GasUsageReport,
     /// Objects created or mutated — to be written into the overlay.
     pub written: Vec<Object>,
     /// Object ids removed (deleted/wrapped) — to be tombstoned.
@@ -182,22 +182,19 @@ impl Vm {
         let input_objects = resolve_input_objects(store, fork_checkpoint, &tx_data)?;
         let checked = CheckedInputObjects::new_for_replay(input_objects);
 
-        let gas_status = if tx_data.kind().is_system_tx() {
-            SuiGasStatus::new_unmetered(&self.protocol_config)
-        } else {
+        if !tx_data.kind().is_system_tx() {
             // The fork executes replay-style, skipping mainnet's pre-execution
             // validity checks. Re-apply the gas-payment check here: otherwise a
             // budget above the gas coins' balance underflows the gas charger and
             // panics mid-execution instead of failing cleanly.
             check_gas_payment(store, &tx_data, self.reference_gas_price)?;
-            SuiGasStatus::new(
-                tx_data.gas_data().budget,
+            check_gas_price(
                 tx_data.gas_data().price,
                 self.reference_gas_price,
                 &self.protocol_config,
             )
-            .map_err(|e| anyhow!("invalid gas parameters: {e}"))?
-        };
+            .map_err(|e| anyhow!("invalid gas parameters: {e}"))?;
+        }
 
         let deny_set: HashSet<TransactionDigest> = HashSet::new();
         let early_error = get_early_execution_error(
@@ -205,6 +202,9 @@ impl Vm {
             &checked,
             &deny_set,
             &FundsWithdrawStatus::MaybeSufficient,
+            tx_data.expiration(),
+            // No consensus commit timestamp in a fork, so expiry is not enforced.
+            None,
         );
         // No accumulator (settlement) version: that gate only applies to
         // mainnet committed execution, not a local fork.
@@ -224,7 +224,7 @@ impl Vm {
         let system_object_versions =
             SystemObjectVersions::from_inputs_or_latest_in_store(checked.inner(), &runtime_store);
         let mut trace = capture_trace.then(move_trace_format::format::MoveTraceBuilder::new);
-        let (inner_store, gas_status, effects, _timing, status) = self
+        let (inner_store, gas_report, effects, _timing, status) = self
             .executor
             .execute_transaction_to_effects_and_execution_error(
                 &runtime_store,
@@ -239,7 +239,7 @@ impl Vm {
                 // Unsettled withdrawals aren't tracked in a fork (as in upstream replay).
                 &EmptyUnsettledObjectFunds,
                 tx_data.gas_data().clone(),
-                gas_status,
+                self.reference_gas_price,
                 tx_data.kind().clone(),
                 /* rewritten_inputs */ None,
                 tx_data.sender(),
@@ -262,7 +262,7 @@ impl Vm {
             tx_data,
             status,
             effects,
-            gas_status,
+            gas_report,
             written,
             deleted,
             trace_gz,
