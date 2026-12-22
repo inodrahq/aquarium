@@ -24,6 +24,16 @@ use crate::store::OverlayStore;
 /// lookups instead of GraphQL round-trips.
 pub type CachedNetworkStore = ReadThroughStore<LruMemoryStore, DataStore>;
 
+/// The GraphQL data store for `node` behind an in-memory read-through cache.
+pub fn network_store(node: Node) -> Result<CachedNetworkStore> {
+    let source = DataStore::new(node.clone(), env!("CARGO_PKG_VERSION"))
+        .context("constructing GraphQL data store")?;
+    // Generous object capacity: a single DEX/CLMM transaction can touch
+    // thousands of tick dynamic fields, and a session re-reads them often.
+    let cache = LruMemoryStore::with_capacities(node, 8_192, 64, 500_000, 131_072, 131_072);
+    Ok(ReadThroughStore::new(cache, source))
+}
+
 /// A GraphQL-backed fork of a live Sui network, pinned at a checkpoint.
 pub type MainnetFork = Fork<CachedNetworkStore>;
 
@@ -48,15 +58,7 @@ impl Fork<CachedNetworkStore> {
     /// Create a fork of an arbitrary network (mainnet, testnet, or a custom
     /// GraphQL endpoint) at `fork_checkpoint`, with a read-through cache.
     pub fn for_node(node: Node, fork_checkpoint: u64) -> Result<Self> {
-        let source = DataStore::new(node.clone(), env!("CARGO_PKG_VERSION"))
-            .context("constructing GraphQL data store")?;
-        // Generous object capacity: a single DEX/CLMM transaction can touch
-        // thousands of tick dynamic fields, and a session re-reads them often.
-        let cache = LruMemoryStore::with_capacities(node, 8_192, 64, 500_000, 131_072, 131_072);
-        Ok(Self::with_store(
-            ReadThroughStore::new(cache, source),
-            fork_checkpoint,
-        ))
+        Ok(Self::with_store(network_store(node)?, fork_checkpoint))
     }
 }
 

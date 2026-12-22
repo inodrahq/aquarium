@@ -399,7 +399,7 @@ fn apply_accumulator_event(
 /// *panics* the execution — so a bounded retry turns a transient blip into a
 /// short delay instead of a failed transaction. Only errors are retried; a
 /// genuine "object absent" is `Ok(None)` and returns immediately.
-fn with_retry<T>(mut read: impl FnMut() -> Result<T, Error>) -> Result<T, Error> {
+pub(crate) fn with_retry<T>(mut read: impl FnMut() -> Result<T, Error>) -> Result<T, Error> {
     const MAX_ATTEMPTS: u32 = 5;
     let mut attempt: u32 = 0;
     loop {

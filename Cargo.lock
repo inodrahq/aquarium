@@ -286,6 +286,7 @@ dependencies = [
  "sui-rpc",
  "sui-sdk-types",
  "sui-types",
+ "tikv-jemallocator",
  "tokio",
  "tokio-stream",
  "tonic",
@@ -1202,7 +1203,7 @@ checksum = "cc14f565cf027a105f7a44ccf9e5b424348421a1d8952a8fc9d499d313107789"
 [[package]]
 name = "consensus-config"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "fastcrypto",
  "mysten-network",
@@ -1214,7 +1215,7 @@ dependencies = [
 [[package]]
 name = "consensus-types"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "base64 0.21.7",
  "consensus-config",
@@ -1860,7 +1861,7 @@ checksum = "34aa73646ffb006b8f5147f3dc182bd4bcb190227ce861fc4a4844bf8e3cb2c0"
 [[package]]
 name = "enum-compat-util"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "serde_yaml",
 ]
@@ -3333,12 +3334,12 @@ dependencies = [
 [[package]]
 name = "move-abstract-interpreter"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 
 [[package]]
 name = "move-abstract-interpreter-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-binary-format",
 ]
@@ -3346,22 +3347,22 @@ dependencies = [
 [[package]]
 name = "move-abstract-interpreter-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 
 [[package]]
 name = "move-abstract-interpreter-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 
 [[package]]
 name = "move-abstract-stack"
 version = "0.0.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 
 [[package]]
 name = "move-binary-format"
 version = "0.0.3"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "enum-compat-util",
@@ -3377,12 +3378,12 @@ dependencies = [
 [[package]]
 name = "move-borrow-graph"
 version = "0.0.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 
 [[package]]
 name = "move-bytecode-utils"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "indexmap 2.14.0",
@@ -3395,7 +3396,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter",
  "move-abstract-stack",
@@ -3412,7 +3413,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-meter"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-binary-format",
  "move-core-types",
@@ -3422,7 +3423,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter-v2",
  "move-abstract-stack",
@@ -3437,7 +3438,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter-v2",
  "move-abstract-stack",
@@ -3452,7 +3453,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter-v2",
  "move-abstract-stack",
@@ -3467,7 +3468,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter",
  "move-abstract-stack",
@@ -3484,7 +3485,7 @@ dependencies = [
 [[package]]
 name = "move-bytecode-verifier-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter",
  "move-abstract-stack",
@@ -3501,7 +3502,7 @@ dependencies = [
 [[package]]
 name = "move-command-line-common"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -3523,7 +3524,7 @@ dependencies = [
 [[package]]
 name = "move-core-types"
 version = "0.0.4"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -3545,7 +3546,7 @@ dependencies = [
 [[package]]
 name = "move-proc-macros"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "enum-compat-util",
  "quote",
@@ -3555,7 +3556,7 @@ dependencies = [
 [[package]]
 name = "move-regex-borrow-graph"
 version = "0.0.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "indexmap 2.14.0",
  "move-binary-format",
@@ -3567,7 +3568,7 @@ dependencies = [
 [[package]]
 name = "move-stdlib-natives-v0"
 version = "0.1.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "hex",
  "move-binary-format",
@@ -3582,7 +3583,7 @@ dependencies = [
 [[package]]
 name = "move-stdlib-natives-v1"
 version = "0.1.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "hex",
  "move-binary-format",
@@ -3597,7 +3598,7 @@ dependencies = [
 [[package]]
 name = "move-stdlib-natives-v2"
 version = "0.1.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "hex",
  "move-binary-format",
@@ -3612,7 +3613,7 @@ dependencies = [
 [[package]]
 name = "move-stdlib-natives-v3"
 version = "0.1.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "hex",
  "move-binary-format",
@@ -3627,7 +3628,7 @@ dependencies = [
 [[package]]
 name = "move-symbol-pool"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "phf",
  "serde",
@@ -3636,7 +3637,7 @@ dependencies = [
 [[package]]
 name = "move-trace-format"
 version = "0.0.1"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-binary-format",
  "move-core-types",
@@ -3648,7 +3649,7 @@ dependencies = [
 [[package]]
 name = "move-vm-config"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-binary-format",
 ]
@@ -3656,7 +3657,7 @@ dependencies = [
 [[package]]
 name = "move-vm-profiler"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-trace-format",
  "move-vm-config",
@@ -3668,7 +3669,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -3697,7 +3698,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "better_any",
  "fail",
@@ -3715,7 +3716,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "better_any",
  "fail",
@@ -3733,7 +3734,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "better_any",
  "fail",
@@ -3751,7 +3752,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "better_any",
  "fail",
@@ -3769,7 +3770,7 @@ dependencies = [
 [[package]]
 name = "move-vm-runtime-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -3798,7 +3799,7 @@ dependencies = [
 [[package]]
 name = "move-vm-types-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "move-binary-format",
@@ -3810,7 +3811,7 @@ dependencies = [
 [[package]]
 name = "move-vm-types-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "move-binary-format",
@@ -3822,7 +3823,7 @@ dependencies = [
 [[package]]
 name = "move-vm-types-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "move-binary-format",
@@ -3834,7 +3835,7 @@ dependencies = [
 [[package]]
 name = "move-vm-types-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "move-binary-format",
@@ -3926,7 +3927,7 @@ dependencies = [
 [[package]]
 name = "mysten-common"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "antithesis_sdk",
  "either",
@@ -3949,7 +3950,7 @@ dependencies = [
 [[package]]
 name = "mysten-metrics"
 version = "0.7.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "async-trait",
  "axum",
@@ -3981,7 +3982,7 @@ dependencies = [
 [[package]]
 name = "mysten-network"
 version = "0.2.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anemo",
  "anemo-tower",
@@ -4745,7 +4746,7 @@ dependencies = [
 [[package]]
 name = "prometheus-closure-metric"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "prometheus",
@@ -5814,7 +5815,7 @@ dependencies = [
 [[package]]
 name = "shared-crypto"
 version = "0.0.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "eyre",
@@ -6034,7 +6035,7 @@ checksum = "734676eb262c623cec13c3155096e08d1f8f29adce39ba17948b18dad1e54142"
 [[package]]
 name = "sui-adapter-latest"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6070,7 +6071,7 @@ dependencies = [
 [[package]]
 name = "sui-adapter-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6098,7 +6099,7 @@ dependencies = [
 [[package]]
 name = "sui-adapter-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6125,7 +6126,7 @@ dependencies = [
 [[package]]
 name = "sui-adapter-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6152,7 +6153,7 @@ dependencies = [
 [[package]]
 name = "sui-adapter-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6187,7 +6188,7 @@ dependencies = [
 [[package]]
 name = "sui-adapter-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6235,7 +6236,7 @@ dependencies = [
 [[package]]
 name = "sui-data-store"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anyhow",
  "bcs",
@@ -6256,7 +6257,7 @@ dependencies = [
 [[package]]
 name = "sui-enum-compat-util"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "serde_yaml",
 ]
@@ -6264,7 +6265,7 @@ dependencies = [
 [[package]]
 name = "sui-execution"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-interpreter",
  "move-abstract-interpreter-v2",
@@ -6340,7 +6341,7 @@ dependencies = [
 [[package]]
 name = "sui-macros"
 version = "0.7.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "futures",
  "once_cell",
@@ -6351,7 +6352,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-latest"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6372,7 +6373,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6393,7 +6394,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6414,7 +6415,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6435,7 +6436,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6458,7 +6459,7 @@ dependencies = [
 [[package]]
 name = "sui-move-natives-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "bcs",
  "better_any",
@@ -6479,7 +6480,7 @@ dependencies = [
 [[package]]
 name = "sui-proc-macros"
 version = "0.7.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "msim-macros",
  "proc-macro2",
@@ -6491,7 +6492,7 @@ dependencies = [
 [[package]]
 name = "sui-protocol-config"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "antithesis_sdk",
  "clap",
@@ -6513,7 +6514,7 @@ dependencies = [
 [[package]]
 name = "sui-protocol-config-macros"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -6571,7 +6572,7 @@ dependencies = [
 [[package]]
 name = "sui-types"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "anemo",
  "anyhow",
@@ -6648,7 +6649,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-latest"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6665,7 +6666,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-v0"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6681,7 +6682,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-v1"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6696,7 +6697,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-v2"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6712,7 +6713,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-v3"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6728,7 +6729,7 @@ dependencies = [
 [[package]]
 name = "sui-verifier-v4"
 version = "0.1.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "move-abstract-stack",
  "move-binary-format",
@@ -6869,6 +6870,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d050e60b33d41c19108b32cea32164033a9013fe3b46cbd4457559bfbf77afaa"
 dependencies = [
  "num_cpus",
+]
+
+[[package]]
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b"
+dependencies = [
+ "cc",
+ "libc",
+]
+
+[[package]]
+name = "tikv-jemallocator"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0359b4327f954e0567e69fb191cf1436617748813819c94b8cd4a431422d053a"
+dependencies = [
+ "libc",
+ "tikv-jemalloc-sys",
 ]
 
 [[package]]
@@ -7331,7 +7352,7 @@ dependencies = [
 [[package]]
 name = "typed-store-error"
 version = "0.4.0"
-source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.0#dea419e6261ad8acfa94b580d45069d88f2fba07"
+source = "git+https://github.com/MystenLabs/sui?tag=testnet-v1.86.1#a303423c935923b65499483aaf0a6c53b376cf37"
 dependencies = [
  "serde",
  "thiserror 1.0.69",

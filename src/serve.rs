@@ -103,6 +103,8 @@ pub(crate) struct ForkState {
     snapshots: std::sync::Mutex<std::collections::HashMap<u64, ForkSnapshot>>,
     /// Next snapshot id to hand out.
     next_snapshot: std::sync::atomic::AtomicU64,
+    /// Past-transaction replays; they read the network cache, not the overlay.
+    pub(crate) replayer: crate::engine::replay::Replayer,
 }
 
 impl ForkState {
@@ -285,6 +287,7 @@ pub fn run(
         initial_epoch_start_timestamp_ms: vm_initial_epoch_start,
         snapshots: std::sync::Mutex::new(std::collections::HashMap::new()),
         next_snapshot: std::sync::atomic::AtomicU64::new(0),
+        replayer: crate::engine::replay::Replayer::new(),
     });
     let state = AquariumRpc(shared.clone());
 
