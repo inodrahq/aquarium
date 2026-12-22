@@ -140,6 +140,7 @@ aquarium demo \
 | `object --id <id>` | Read an object as the fork sees it (overlay first, then mainnet). |
 | `demo` | Execute gas-only transaction(s) and prove fork isolation. |
 | `serve` | Serve the fork over `sui.rpc.v2` gRPC + the cheat control API. |
+| `replay <digest>... [--trace full\|calls] [--out dir]` | Re-execute past transactions and check their effects match the chain. |
 
 Every command takes `--network mainnet|testnet|devnet|<graphql-url>` (default
 `mainnet`) and an optional `--checkpoint N` to pin the fork point.
@@ -194,6 +195,7 @@ the `sui.rpc.v2` surface so that stays a faithful node twin. The anvil analogy:
 | `POST /reset` | — | clear the overlay + epoch/clock to the fork point (`anvil_reset`) |
 | `POST /state/dump` · `/state/load` | `{path}` | persist / reload the fork session to disk |
 | `POST /trace` | `{transaction, full?}` | dry-run + execution trace (commands, gas, object changes, full Move trace) |
+| `POST /replay` | `{digest, trace?: "full"\|"calls"}` | replay a past transaction of the forked network; effects check + Move trace |
 
 ```bash
 # Fund a fresh account with 1000 SUI — no whale needed

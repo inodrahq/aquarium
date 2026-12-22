@@ -20,6 +20,8 @@ reqwest = { version = "0.12", default-features = false, features = ["blocking", 
 serde_json = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+# The Move VM and trace writer allocate heavily.
+tikv-jemallocator = "0.6"
 
 # --- Sui crates (reference: github.com/MystenLabs/sui @ testnet-v1.86.1) ---
 # We depend on these as published git crates so this project stays fully
@@ -64,7 +66,15 @@ move-core-types = { git = "https://github.com/MystenLabs/sui", tag = "testnet-v1
 # On by default so released/installed binaries can run transactions; build with
 # `--no-default-features` for a lightweight read-only binary (no Sui VM tree).
 default = ["execute", "serve"]
-execute = ["dep:sui-execution", "dep:move-trace-format", "dep:prometheus"]
+execute = [
+    "dep:sui-execution",
+    "dep:move-trace-format",
+    "dep:prometheus",
+    "dep:move-binary-format",
+    # Without these the VM records no frames, only PTB-level events.
+    "sui-execution/tracing",
+    "sui-types/tracing",
+]
 # `serve` exposes the fork over a local sui.rpc.v2 gRPC endpoint (`aquarium
 # serve`) so standard tooling (grpcurl, SDKs) can talk to the fork like a node.
 serve = [

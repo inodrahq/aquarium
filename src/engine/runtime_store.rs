@@ -45,6 +45,19 @@ impl<'a> RuntimeStore<'a> {
         }
     }
 
+    /// Like [`new`](Self::new), seeded with objects already loaded by the caller.
+    pub fn with_objects(
+        store: &'a dyn DataObjectStore,
+        checkpoint: u64,
+        objects: BTreeMap<ObjectID, BTreeMap<u64, Object>>,
+    ) -> Self {
+        Self {
+            store,
+            object_cache: RefCell::new(objects),
+            checkpoint,
+        }
+    }
+
     fn cache_insert(&self, obj: &Object) {
         self.object_cache
             .borrow_mut()
