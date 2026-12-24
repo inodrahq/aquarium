@@ -71,6 +71,22 @@ enum Command {
         #[arg(long, default_value_t = 1)]
         repeat: u32,
     },
+    /// Replay past transactions with the Move VM and compare their effects
+    /// with the on-chain ones. Digests run in order in one process, so later
+    /// ones reuse the cache.
+    #[cfg(feature = "execute")]
+    Replay {
+        /// Transaction digests.
+        #[arg(required = true)]
+        digests: Vec<String>,
+        /// Capture the Move trace: `full` (every instruction, as `sui replay
+        /// --trace`) or `calls` (frames and PTB events only).
+        #[arg(long, value_parser = ["full", "calls"])]
+        trace: Option<String>,
+        /// Write `<digest>.trace.json.zst` here (with `--trace`).
+        #[arg(long)]
+        out: Option<std::path::PathBuf>,
+    },
     /// Serve the fork over a local sui.rpc.v2 gRPC endpoint so standard Sui
     /// tooling (grpcurl, SDKs) can read it and execute transactions against it.
     /// Signatures are NOT verified — any mainnet account can be impersonated
@@ -163,6 +179,12 @@ fn main() -> Result<()> {
         } => {
             demo(&gql, node, &sender, &coin, checkpoint, repeat)?;
         }
+        #[cfg(feature = "execute")]
+        Command::Replay {
+            digests,
+            trace,
+            out,
+        } => replay(node, &digests, trace, out.as_deref())?,
         #[cfg(feature = "serve")]
         Command::Serve {
             checkpoint,
@@ -204,6 +226,63 @@ fn main() -> Result<()> {
                 clock == "frozen",
             )?;
         }
+    }
+    Ok(())
+}
+
+#[cfg(feature = "execute")]
+fn replay(
+    node: Node,
+    digests: &[String],
+    trace: Option<String>,
+    out: Option<&std::path::Path>,
+) -> Result<()> {
+    use aquarium::engine::replay::TraceDetail;
+    let trace = trace.map(|t| match t.as_str() {
+        "calls" => TraceDetail::Calls,
+        _ => TraceDetail::Full,
+    });
+    use sui_types::message_envelope::Message;
+    let chain = aquarium::engine::replay::chain_from_identifier(
+        &Gql::new(node.gql_url())?.chain_identifier()?,
+    );
+    let replayer =
+        aquarium::engine::replay::Replayer::new(chain).with_miss_check(Gql::new(node.gql_url())?);
+    let store = aquarium::fork::network_store(node)?;
+    let mut failed = false;
+    for digest in digests {
+        let t0 = std::time::Instant::now();
+        let r = replayer.replay(&store, digest, trace)?;
+        let total_ms = t0.elapsed().as_millis();
+        let status = match &r.status {
+            None => "skipped (failed before execution on chain)".to_string(),
+            Some(Ok(())) => "success".to_string(),
+            Some(Err(e)) => format!("failed: {:?}", e.kind()),
+        };
+        let effects_digest = r.effects.as_ref().map(|e| e.digest().to_string());
+        println!(
+            "{digest} cp={} epoch={} protocol={} status={status} effects_match={} \
+             expected={} replayed={} load_ms={} exec_ms={} total_ms={total_ms} trace_bytes={} \
+             trace_errors={}",
+            r.checkpoint,
+            r.epoch,
+            r.protocol_version,
+            r.effects_match(),
+            r.expected_effects.digest(),
+            effects_digest.unwrap_or_default(),
+            r.load_ms,
+            r.exec_ms,
+            r.trace_gz.as_ref().map_or(0, Vec::len),
+            r.trace_errors.len(),
+        );
+        failed |= !r.effects_match();
+        if let (Some(dir), Some(gz)) = (out, &r.trace_gz) {
+            std::fs::create_dir_all(dir)?;
+            std::fs::write(dir.join(format!("{digest}.trace.json.zst")), gz)?;
+        }
+    }
+    if failed {
+        anyhow::bail!("replayed effects differ from the on-chain effects");
     }
     Ok(())
 }

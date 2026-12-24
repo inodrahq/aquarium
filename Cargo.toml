@@ -64,7 +64,15 @@ move-core-types = { git = "https://github.com/MystenLabs/sui", tag = "testnet-v1
 # On by default so released/installed binaries can run transactions; build with
 # `--no-default-features` for a lightweight read-only binary (no Sui VM tree).
 default = ["execute", "serve"]
-execute = ["dep:sui-execution", "dep:move-trace-format", "dep:prometheus"]
+execute = [
+    "dep:sui-execution",
+    "dep:move-trace-format",
+    "dep:prometheus",
+    "dep:move-binary-format",
+    # Without these the VM records no frames, only PTB-level events.
+    "sui-execution/tracing",
+    "sui-types/tracing",
+]
 # `serve` exposes the fork over a local sui.rpc.v2 gRPC endpoint (`aquarium
 # serve`) so standard tooling (grpcurl, SDKs) can talk to the fork like a node.
 serve = [

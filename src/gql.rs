@@ -101,6 +101,42 @@ impl Gql {
             .ok_or_else(|| anyhow!("GraphQL response missing `data`: {resp}"))
     }
 
+    /// Fails unless none of `keys` exists and the reply has no `errors`.
+    pub fn confirm_absent(&self, keys: &[sui_data_store::ObjectKey]) -> Result<()> {
+        use sui_data_store::VersionQuery;
+        for chunk in keys.chunks(30) {
+            let list: Vec<String> = chunk
+                .iter()
+                .map(|k| {
+                    let (field, v) = match k.version_query {
+                        VersionQuery::Version(v) => ("version", v),
+                        VersionQuery::RootVersion(v) => ("rootVersion", v),
+                        VersionQuery::AtCheckpoint(v) => ("atCheckpoint", v),
+                    };
+                    format!("{{address: \"{}\", {field}: {v}}}", k.object_id)
+                })
+                .collect();
+            let q = format!(
+                "query AquariumMissCheck {{ multiGetObjects(keys: [{}]) {{ address }} }}",
+                list.join(", ")
+            );
+            let data = self.query(&q)?;
+            let items = data["multiGetObjects"]
+                .as_array()
+                .ok_or_else(|| anyhow!("no multiGetObjects in the reply: {data}"))?;
+            if items.len() != chunk.len() {
+                return Err(anyhow!("{} items for {} keys", items.len(), chunk.len()));
+            }
+            if let Some((key, _)) = chunk.iter().zip(items).find(|(_, item)| !item.is_null()) {
+                return Err(anyhow!(
+                    "{} exists, but the first read did not return it",
+                    key.object_id
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Sequence number of the latest executed checkpoint on the network.
     pub fn latest_checkpoint(&self) -> Result<u64> {
         let data = self.query("{ checkpoint { sequenceNumber } }")?;

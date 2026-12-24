@@ -33,6 +33,9 @@ pub struct RuntimeStore<'a> {
     store: &'a dyn DataObjectStore,
     object_cache: RefCell<BTreeMap<ObjectID, BTreeMap<u64, Object>>>,
     checkpoint: u64,
+    /// The first store read that failed. Some of the runtime traits cannot
+    /// return an error, so the VM sees a failed read as an absent object.
+    read_error: RefCell<Option<String>>,
 }
 
 impl<'a> RuntimeStore<'a> {
@@ -42,6 +45,46 @@ impl<'a> RuntimeStore<'a> {
             store,
             object_cache: RefCell::new(BTreeMap::new()),
             checkpoint,
+            read_error: RefCell::new(None),
+        }
+    }
+
+    /// Like [`new`](Self::new), seeded with objects already loaded by the caller.
+    pub fn with_objects(
+        store: &'a dyn DataObjectStore,
+        checkpoint: u64,
+        objects: BTreeMap<ObjectID, BTreeMap<u64, Object>>,
+    ) -> Self {
+        Self {
+            store,
+            object_cache: RefCell::new(objects),
+            checkpoint,
+            read_error: RefCell::new(None),
+        }
+    }
+
+    /// The first read that failed, if any: then the execution is not valid.
+    pub fn read_error(&self) -> Option<String> {
+        self.read_error.borrow().clone()
+    }
+
+    /// One object, or `None` when the store has none. A failed read is recorded.
+    fn fetch(
+        &self,
+        object_id: ObjectID,
+        version_query: VersionQuery,
+    ) -> anyhow::Result<Option<Object>> {
+        match self.store.get_objects(&[ObjectKey {
+            object_id,
+            version_query,
+        }]) {
+            Ok(found) => Ok(found.into_iter().next().flatten().map(|(obj, _v)| obj)),
+            Err(e) => {
+                self.read_error
+                    .borrow_mut()
+                    .get_or_insert_with(|| format!("reading {object_id}: {e:#}"));
+                Err(e)
+            }
         }
     }
 
@@ -67,15 +110,8 @@ impl<'a> RuntimeStore<'a> {
             return Some(obj);
         }
         let object = self
-            .store
-            .get_objects(&[ObjectKey {
-                object_id: *object_id,
-                version_query: VersionQuery::Version(version.value()),
-            }])
-            .ok()?
-            .into_iter()
-            .next()?
-            .map(|(obj, _version)| obj);
+            .fetch(*object_id, VersionQuery::Version(version.value()))
+            .ok()?;
         if let Some(obj) = &object {
             self.cache_insert(obj);
         }
@@ -92,14 +128,10 @@ impl BackingPackageStore for RuntimeStore<'_> {
             }
         }
         let fetched = self
-            .store
-            .get_objects(&[ObjectKey {
-                object_id: *package_id,
-                version_query: VersionQuery::AtCheckpoint(self.checkpoint),
-            }])
+            .fetch(*package_id, VersionQuery::AtCheckpoint(self.checkpoint))
             .map_err(|e| SuiErrorKind::Storage(e.to_string()))?;
-        match fetched.into_iter().next().flatten() {
-            Some((package, _version)) => {
+        match fetched {
+            Some(package) => {
                 self.cache_insert(&package);
                 Ok(Some(PackageObject::new(package)))
             }
@@ -114,15 +146,8 @@ impl ObjectStore for RuntimeStore<'_> {
             return versions.last_key_value().map(|(_v, obj)| obj.clone());
         }
         let fetched = self
-            .store
-            .get_objects(&[ObjectKey {
-                object_id: *object_id,
-                version_query: VersionQuery::AtCheckpoint(self.checkpoint),
-            }])
-            .ok()?
-            .into_iter()
-            .next()?
-            .map(|(obj, _version)| obj)?;
+            .fetch(*object_id, VersionQuery::AtCheckpoint(self.checkpoint))
+            .ok()??;
         self.cache_insert(&fetched);
         Some(fetched)
     }
@@ -139,14 +164,12 @@ impl RuntimeObjectResolver for RuntimeStore<'_> {
         child: &ObjectID,
         child_version_upper_bound: SequenceNumber,
     ) -> SuiResult<Option<Object>> {
-        let fetched = self
-            .store
-            .get_objects(&[ObjectKey {
-                object_id: *child,
-                version_query: VersionQuery::RootVersion(child_version_upper_bound.value()),
-            }])
+        let object = self
+            .fetch(
+                *child,
+                VersionQuery::RootVersion(child_version_upper_bound.value()),
+            )
             .map_err(|e| SuiErrorKind::Storage(e.to_string()))?;
-        let object = fetched.into_iter().next().flatten().map(|(obj, _v)| obj);
         if let Some(obj) = &object {
             self.cache_insert(obj);
         }
@@ -170,5 +193,36 @@ impl RuntimeObjectResolver for RuntimeStore<'_> {
 impl ParentSync for RuntimeStore<'_> {
     fn get_latest_parent_entry_ref_deprecated(&self, object_id: ObjectID) -> Option<ObjectRef> {
         unreachable!("unexpected ParentSync::get_latest_parent_entry_ref_deprecated({object_id})")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Fails every read of `broken`, finds nothing else.
+    struct Flaky {
+        broken: ObjectID,
+    }
+
+    impl DataObjectStore for Flaky {
+        fn get_objects(&self, keys: &[ObjectKey]) -> anyhow::Result<Vec<Option<(Object, u64)>>> {
+            if keys.iter().any(|k| k.object_id == self.broken) {
+                anyhow::bail!("connection reset");
+            }
+            Ok(keys.iter().map(|_| None).collect())
+        }
+    }
+
+    #[test]
+    fn a_failed_read_is_recorded_and_a_miss_is_not() {
+        let broken = ObjectID::from_hex_literal("0xbad").unwrap();
+        let store = Flaky { broken };
+        let runtime = RuntimeStore::new(&store, 10);
+        let absent = ObjectID::from_hex_literal("0x1234").unwrap();
+        assert!(runtime.get_object(&absent).is_none());
+        assert!(runtime.read_error().is_none());
+        assert!(runtime.get_object(&broken).is_none());
+        assert!(runtime.read_error().unwrap().contains("connection reset"));
     }
 }

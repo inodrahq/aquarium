@@ -59,6 +59,7 @@ pub(crate) fn router(state: Arc<ForkState>) -> Router {
         .route("/fund", post(fund))
         .route("/reset", post(reset))
         .route("/trace", post(trace))
+        .route("/replay", post(replay))
         .with_state(state)
 }
 
@@ -444,4 +445,49 @@ async fn trace(
     let tx = req.transaction;
     let report = blocking(move || crate::serve::trace_transaction(&s, &tx, full)).await?;
     Ok(Json(report))
+}
+
+#[derive(Deserialize)]
+struct ReplayReq {
+    digest: String,
+    /// Include the Move trace (base64 of zstd JSON lines): `"full"` or
+    /// `"calls"` (frames and PTB events only). Default none.
+    trace: Option<String>,
+}
+
+/// Replay a past transaction of the forked network and compare its effects
+/// with the on-chain ones.
+async fn replay(
+    State(state): State<Arc<ForkState>>,
+    Json(req): Json<ReplayReq>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    use base64::Engine;
+    use sui_types::message_envelope::Message;
+    let s = state.clone();
+    let trace = match req.trace.as_deref() {
+        None => None,
+        Some("full") => Some(crate::engine::replay::TraceDetail::Full),
+        Some("calls") => Some(crate::engine::replay::TraceDetail::Calls),
+        Some(other) => return Err(bad(format!("trace must be full or calls, not {other}"))),
+    };
+    let digest = req.digest;
+    let r = blocking(move || s.replayer.replay(s.fork.store().inner(), &digest, trace)).await?;
+    Ok(Json(serde_json::json!({
+        "digest": r.digest.to_string(),
+        "checkpoint": r.checkpoint,
+        "epoch": r.epoch,
+        "protocolVersion": r.protocol_version,
+        "status": match &r.status {
+            None => "skipped".to_string(),
+            Some(Ok(())) => "success".to_string(),
+            Some(Err(e)) => format!("{:?}", e.kind()),
+        },
+        "effectsMatch": r.effects_match(),
+        "expectedEffectsDigest": r.expected_effects.digest().to_string(),
+        "effectsDigest": r.effects.as_ref().map(|e| e.digest().to_string()),
+        "loadMs": r.load_ms as u64,
+        "execMs": r.exec_ms as u64,
+        "traceErrors": r.trace_errors,
+        "trace": r.trace_gz.map(|t| base64::engine::general_purpose::STANDARD.encode(t)),
+    })))
 }
