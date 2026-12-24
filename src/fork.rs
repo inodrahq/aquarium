@@ -26,11 +26,17 @@ pub type CachedNetworkStore = ReadThroughStore<LruMemoryStore, DataStore>;
 
 /// The GraphQL data store for `node` behind an in-memory read-through cache.
 pub fn network_store(node: Node) -> Result<CachedNetworkStore> {
-    let source = DataStore::new(node.clone(), env!("CARGO_PKG_VERSION"))
-        .context("constructing GraphQL data store")?;
     // Generous object capacity: a single DEX/CLMM transaction can touch
     // thousands of tick dynamic fields, and a session re-reads them often.
-    let cache = LruMemoryStore::with_capacities(node, 8_192, 64, 500_000, 131_072, 131_072);
+    network_store_with_capacity(node, 500_000)
+}
+
+/// Like [`network_store`], caching at most `objects` objects.
+pub fn network_store_with_capacity(node: Node, objects: usize) -> Result<CachedNetworkStore> {
+    let source = DataStore::new(node.clone(), env!("CARGO_PKG_VERSION"))
+        .context("constructing GraphQL data store")?;
+    let maps = objects.max(1).saturating_mul(4).min(131_072);
+    let cache = LruMemoryStore::with_capacities(node, 8_192, 64, objects, maps, maps);
     Ok(ReadThroughStore::new(cache, source))
 }
 

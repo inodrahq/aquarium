@@ -11,9 +11,6 @@ use aquarium::fork::MainnetFork;
 use aquarium::gql::Gql;
 use sui_data_store::node::Node;
 
-#[global_allocator]
-static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
-
 #[derive(Parser)]
 #[command(name = "aquarium", version, about = "Fork a live Sui network locally.")]
 struct Cli {
@@ -246,8 +243,11 @@ fn replay(
         _ => TraceDetail::Full,
     });
     use sui_types::message_envelope::Message;
+    let chain = aquarium::engine::replay::chain_from_identifier(
+        &Gql::new(node.gql_url())?.chain_identifier()?,
+    );
     let store = aquarium::fork::network_store(node)?;
-    let replayer = aquarium::engine::replay::Replayer::new();
+    let replayer = aquarium::engine::replay::Replayer::new(chain);
     let mut failed = false;
     for digest in digests {
         let t0 = std::time::Instant::now();

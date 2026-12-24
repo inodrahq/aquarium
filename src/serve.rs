@@ -274,6 +274,7 @@ pub fn run(
     // Capture the starting epoch parameters so `/reset` can restore them.
     let vm_initial_epoch = vm.epoch();
     let vm_initial_epoch_start = vm.epoch_start_timestamp_ms();
+    let replay_chain = crate::engine::replay::chain_from_identifier(&chain_id);
     let shared = Arc::new(ForkState {
         fork,
         vm,
@@ -287,7 +288,7 @@ pub fn run(
         initial_epoch_start_timestamp_ms: vm_initial_epoch_start,
         snapshots: std::sync::Mutex::new(std::collections::HashMap::new()),
         next_snapshot: std::sync::atomic::AtomicU64::new(0),
-        replayer: crate::engine::replay::Replayer::new(),
+        replayer: crate::engine::replay::Replayer::new(replay_chain),
     });
     let state = AquariumRpc(shared.clone());
 

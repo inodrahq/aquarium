@@ -35,4 +35,5 @@ pub mod serve;
 
 pub use fork::{Fork, MainnetFork};
 pub use gql::Gql;
+pub use sui_data_store::node::Node;
 pub use store::OverlayStore;
