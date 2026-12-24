@@ -487,6 +487,7 @@ async fn replay(
         "effectsDigest": r.effects.as_ref().map(|e| e.digest().to_string()),
         "loadMs": r.load_ms as u64,
         "execMs": r.exec_ms as u64,
+        "traceErrors": r.trace_errors,
         "trace": r.trace_gz.map(|t| base64::engine::general_purpose::STANDARD.encode(t)),
     })))
 }

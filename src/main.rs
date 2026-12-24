@@ -261,7 +261,8 @@ fn replay(
         let effects_digest = r.effects.as_ref().map(|e| e.digest().to_string());
         println!(
             "{digest} cp={} epoch={} protocol={} status={status} effects_match={} \
-             expected={} replayed={} load_ms={} exec_ms={} total_ms={total_ms} trace_bytes={}",
+             expected={} replayed={} load_ms={} exec_ms={} total_ms={total_ms} trace_bytes={} \
+             trace_errors={}",
             r.checkpoint,
             r.epoch,
             r.protocol_version,
@@ -271,6 +272,7 @@ fn replay(
             r.load_ms,
             r.exec_ms,
             r.trace_gz.as_ref().map_or(0, Vec::len),
+            r.trace_errors.len(),
         );
         failed |= !r.effects_match();
         if let (Some(dir), Some(gz)) = (out, &r.trace_gz) {

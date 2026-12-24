@@ -14,7 +14,9 @@
 //! a package cache, and reads through the caller's (cached) network store, so
 //! later replays skip most network reads.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -50,7 +52,7 @@ use sui_types::transaction::{
 };
 
 use move_binary_format::file_format_common::Opcodes;
-use move_trace_format::format::{MoveTraceBuilder, TraceEvent};
+use move_trace_format::format::{Effect, MoveTraceBuilder, TraceEvent};
 use move_trace_format::interface::{EventFilter, Tracer, Writer};
 
 use crate::engine::runtime_store::RuntimeStore;
@@ -66,6 +68,28 @@ impl std::fmt::Display for TransactionNotFound {
 }
 
 impl std::error::Error for TransactionNotFound {}
+
+/// The transaction ran at a protocol version newer than this build knows.
+#[derive(Debug)]
+pub struct UnsupportedProtocol {
+    pub version: u64,
+    pub max: u64,
+}
+
+impl std::fmt::Display for UnsupportedProtocol {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "protocol version {} is newer than this build supports ({}): bump the Sui dependencies",
+            self.version, self.max
+        )
+    }
+}
+
+impl std::error::Error for UnsupportedProtocol {}
+
+/// Execution versions below this ignore the tracer, so their traces are empty.
+const FIRST_TRACED_EXECUTION_VERSION: u64 = 3;
 
 /// The chain whose protocol configs apply to a chain identifier: the genesis
 /// checkpoint digest (GraphQL `chainIdentifier`) or its 4-byte hex short form.
@@ -87,18 +111,42 @@ pub enum TraceDetail {
     Calls,
 }
 
-struct CallsTracer;
+/// Keeps the events `detail` asks for, and the VM tracer's own errors, after
+/// which the trace may be wrong.
+struct FilterTracer {
+    detail: TraceDetail,
+    errors: Rc<RefCell<Vec<String>>>,
+}
 
-impl Tracer for CallsTracer {
+const MAX_TRACE_ERRORS: usize = 10;
+
+impl Tracer for FilterTracer {
     fn notify(&mut self, event: &TraceEvent, _writer: Writer<'_>) -> bool {
-        matches!(
-            event,
-            TraceEvent::OpenFrame { .. } | TraceEvent::CloseFrame { .. } | TraceEvent::External(_)
-        )
+        if let TraceEvent::Effect(effect) = event
+            && let Effect::ExecutionError(msg) = effect.as_ref()
+            && (msg.contains("TRACING ERROR") || msg.contains("VM tracer failed"))
+        {
+            let mut errors = self.errors.borrow_mut();
+            if errors.len() < MAX_TRACE_ERRORS {
+                errors.push(msg.clone());
+            }
+        }
+        match self.detail {
+            TraceDetail::Full => true,
+            TraceDetail::Calls => matches!(
+                event,
+                TraceEvent::OpenFrame { .. }
+                    | TraceEvent::CloseFrame { .. }
+                    | TraceEvent::External(_)
+            ),
+        }
     }
 
     fn instruction_filter(&self, _instruction: &Opcodes, _pc: u16) -> Option<EventFilter> {
-        None
+        match self.detail {
+            TraceDetail::Full => Some(|_| true),
+            TraceDetail::Calls => None,
+        }
     }
 }
 
@@ -117,7 +165,11 @@ pub struct ReplayOutcome {
     pub effects: Option<TransactionEffects>,
     pub status: Option<Result<(), ExecutionError>>,
     /// Move trace as zstd-compressed JSON lines (same format as `sui replay --trace`).
+    /// `None` when not asked for, when the transaction did not execute on
+    /// chain, or when its execution version cannot trace (protocol below 38).
     pub trace_gz: Option<Vec<u8>>,
+    /// Errors the VM tracer reported. With any, the trace may be incomplete.
+    pub trace_errors: Vec<String>,
     pub load_ms: u128,
     pub exec_ms: u128,
 }
@@ -183,11 +235,11 @@ impl Replayer {
         let protocol_version = epoch_data.protocol_version;
         // get_for_version panics on a version newer than this build.
         if protocol_version > ProtocolVersion::MAX.as_u64() {
-            bail!(
-                "protocol version {protocol_version} is newer than this build supports ({}): \
-                 bump the Sui dependencies",
-                ProtocolVersion::MAX.as_u64()
-            );
+            return Err(UnsupportedProtocol {
+                version: protocol_version,
+                max: ProtocolVersion::MAX.as_u64(),
+            }
+            .into());
         }
         let protocol_config =
             ProtocolConfig::get_for_version(ProtocolVersion::new(protocol_version), self.chain);
@@ -201,6 +253,7 @@ impl Replayer {
             effects: None,
             status: None,
             trace_gz: None,
+            trace_errors: Vec::new(),
             load_ms: 0,
             exec_ms: 0,
         };
@@ -254,9 +307,14 @@ impl Replayer {
                 None => ExecutionOrEarlyError::ok(None),
                 Some(errors) => ExecutionOrEarlyError::failed(errors, None),
             };
-            let mut trace_builder = trace.map(|detail| match detail {
-                TraceDetail::Full => MoveTraceBuilder::new(),
-                TraceDetail::Calls => MoveTraceBuilder::new_with_tracer(Box::new(CallsTracer)),
+            let traceable = protocol_config.execution_version_as_option().unwrap_or(0)
+                >= FIRST_TRACED_EXECUTION_VERSION;
+            let trace_errors = Rc::new(RefCell::new(Vec::new()));
+            let mut trace_builder = trace.filter(|_| traceable).map(|detail| {
+                MoveTraceBuilder::new_with_tracer(Box::new(FilterTracer {
+                    detail,
+                    errors: trace_errors.clone(),
+                }))
             });
             let (_inner, _gas, effects, _timing, status) = executor
                 .execute_transaction_to_effects_and_execution_error(
@@ -280,7 +338,13 @@ impl Replayer {
                     &mut trace_builder,
                 );
             outcome.trace_gz = trace_builder.map(|b| b.into_trace().into_compressed_json_bytes());
+            outcome.trace_errors = trace_errors.take();
             outcome.exec_ms = t1.elapsed().as_millis();
+            // The VM saw a failed read as an absent object, so these effects
+            // say nothing about the chain.
+            if let Some(e) = runtime.read_error() {
+                bail!("a read failed during execution: {e}");
+            }
             outcome.effects = Some(effects);
             outcome.status = Some(status);
             Ok(())
