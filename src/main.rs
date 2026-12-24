@@ -246,8 +246,9 @@ fn replay(
     let chain = aquarium::engine::replay::chain_from_identifier(
         &Gql::new(node.gql_url())?.chain_identifier()?,
     );
+    let replayer =
+        aquarium::engine::replay::Replayer::new(chain).with_miss_check(Gql::new(node.gql_url())?);
     let store = aquarium::fork::network_store(node)?;
-    let replayer = aquarium::engine::replay::Replayer::new(chain);
     let mut failed = false;
     for digest in digests {
         let t0 = std::time::Instant::now();

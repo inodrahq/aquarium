@@ -198,6 +198,8 @@ pub struct Replayer {
     /// probes absent dynamic fields on every run. Past state does not change,
     /// so a miss stays a miss.
     misses: Mutex<BTreeSet<ObjectKey>>,
+    /// Asks the network again about each new miss, see [`Replayer::with_miss_check`].
+    miss_check: Option<crate::gql::Gql>,
 }
 
 const MAX_MISSES: usize = 1_000_000;
@@ -210,7 +212,17 @@ impl Replayer {
             metrics: Metrics::default(),
             packages: Mutex::default(),
             misses: Mutex::default(),
+            miss_check: None,
         }
+    }
+
+    /// Confirm every new miss with a read of our own against `gql`. The data
+    /// store turns an item that came back null with an `errors` entry into
+    /// "no such object", which would give other effects or a wrong trace.
+    /// A replay usually has a few misses, so this is one small extra request.
+    pub fn with_miss_check(mut self, gql: crate::gql::Gql) -> Self {
+        self.miss_check = Some(gql);
+        self
     }
 
     pub fn replay<S>(
@@ -267,6 +279,7 @@ impl Replayer {
             inner: store,
             packages: &self.packages,
             misses: &self.misses,
+            miss_check: self.miss_check.as_ref(),
             new_misses: Mutex::default(),
             epoch,
         };
@@ -395,6 +408,7 @@ struct PackageCachedStore<'a, S> {
     inner: &'a S,
     packages: &'a Mutex<HashMap<(ObjectID, u64), Object>>,
     misses: &'a Mutex<BTreeSet<ObjectKey>>,
+    miss_check: Option<&'a crate::gql::Gql>,
     /// Misses this replay added.
     new_misses: Mutex<Vec<ObjectKey>>,
     epoch: u64,
@@ -439,6 +453,17 @@ impl<S: DataObjectStore> DataObjectStore for PackageCachedStore<'_, S> {
             return Ok(out);
         }
         let fetched = crate::store::with_retry(|| self.inner.get_objects(&miss_keys))?;
+        if let Some(gql) = self.miss_check {
+            let absent: Vec<ObjectKey> = miss_keys
+                .iter()
+                .zip(&fetched)
+                .filter(|(_, v)| v.is_none())
+                .map(|(k, _)| k.clone())
+                .collect();
+            if !absent.is_empty() {
+                crate::store::with_retry(|| gql.confirm_absent(&absent))?;
+            }
+        }
         let mut packages = lock(self.packages);
         let mut misses = lock(self.misses);
         let mut new_misses = lock(&self.new_misses);
